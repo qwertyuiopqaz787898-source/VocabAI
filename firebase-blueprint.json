@@ -1,0 +1,287 @@
+{
+  "entities": {
+    "UserReward": {
+      "title": "UserReward",
+      "description": "Tracks points and badges earned by a student.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "points": { "type": "number" },
+        "badges": { "type": "array", "items": { "type": "string" } },
+        "updatedAt": { "type": "number" }
+      },
+      "required": ["userId", "points", "badges", "updatedAt"]
+    },
+    "CustomWord": {
+      "title": "CustomWord",
+      "description": "A word added by the user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "word": { "type": "string" },
+        "meaning": { "type": "string" },
+        "createdAt": { "type": "number" }
+      },
+      "required": ["userId", "word", "meaning", "createdAt"]
+    },
+    "Flashcard": {
+      "title": "Flashcard",
+      "description": "A vocabulary flashcard for spaced repetition learning.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "The ID of the user who owns this flashcard."
+        },
+        "word": {
+          "type": "string",
+          "description": "The English word."
+        },
+        "meaning": {
+          "type": "string",
+          "description": "The Arabic meaning."
+        },
+        "example": {
+          "type": "string",
+          "description": "An example sentence."
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "An AI-generated image URL for the word."
+        },
+        "interval": {
+          "type": "number",
+          "description": "The interval in days before the next review."
+        },
+        "repetition": {
+          "type": "number",
+          "description": "The number of successful repetitions."
+        },
+        "efactor": {
+          "type": "number",
+          "description": "The easiness factor."
+        },
+        "dueDate": {
+          "type": "number",
+          "description": "The timestamp when the card is due for review."
+        },
+        "createdAt": {
+          "type": "number",
+          "description": "The timestamp when the card was created."
+        }
+      },
+      "required": ["userId", "word", "meaning", "example", "interval", "repetition", "efactor", "dueDate", "createdAt"]
+    },
+    "PassageProgress": {
+      "title": "PassageProgress",
+      "description": "Tracks the user's progress and score for a specific comprehension passage.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "The ID of the user."
+        },
+        "passageId": {
+          "type": "number",
+          "description": "The ID of the passage."
+        },
+        "score": {
+          "type": "number",
+          "description": "The user's score."
+        },
+        "totalQuestions": {
+          "type": "number",
+          "description": "Total number of questions in the passage."
+        },
+        "completed": {
+          "type": "boolean",
+          "description": "Whether the user completed the passage correctly."
+        },
+        "updatedAt": {
+          "type": "number",
+          "description": "The timestamp when the progress was updated."
+        }
+      },
+      "required": ["userId", "passageId", "score", "totalQuestions", "completed", "updatedAt"]
+    },
+    "SharedWord": {
+      "title": "SharedWord",
+      "description": "A word shared with all users.",
+      "type": "object",
+      "properties": {
+        "word": { "type": "string" },
+        "meaning": { "type": "string" },
+        "example": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "addedBy": { "type": "string" },
+        "createdAt": { "type": "number" }
+      },
+      "required": ["word", "meaning", "example", "addedBy", "createdAt"]
+    },
+    "Post": {
+      "title": "Post",
+      "description": "A post shared by a student.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string" },
+        "authorName": { "type": "string" },
+        "content": { "type": "string" },
+        "createdAt": { "type": "number" },
+        "likesCount": { "type": "number" }
+      },
+      "required": ["authorId", "authorName", "content", "createdAt", "likesCount"]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "A chat message between students.",
+      "type": "object",
+      "properties": {
+        "senderId": { "type": "string" },
+        "senderName": { "type": "string" },
+        "content": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "createdAt": { "type": "number" },
+        "reactions": { "type": "object" }
+      },
+      "required": ["senderId", "senderName", "content", "createdAt"]
+    },
+    "User": {
+      "title": "User",
+      "description": "Public user profile.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "photoURL": { "type": "string" }
+      },
+      "required": ["userId", "displayName"]
+    },
+    "Chat": {
+      "title": "Chat",
+      "description": "A chat between users, can be private or group.",
+      "type": "object",
+      "properties": {
+        "participants": { "type": "array", "items": { "type": "string" } },
+        "lastMessage": { "type": "string" },
+        "updatedAt": { "type": "number" },
+        "isGroup": { "type": "boolean" },
+        "name": { "type": "string" }
+      },
+      "required": ["participants", "updatedAt"]
+    },
+    "PassageProgress": {
+      "title": "PassageProgress",
+      "description": "User progress on a reading passage.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "passageId": { "type": "number" },
+        "score": { "type": "number" },
+        "totalQuestions": { "type": "number" },
+        "completed": { "type": "boolean" },
+        "lastAttemptedAt": { "type": "number" }
+      },
+      "required": ["userId", "passageId", "score", "totalQuestions", "completed"]
+    },
+    "PassageWord": {
+      "title": "PassageWord",
+      "description": "A word selected from a reading passage for learning.",
+      "type": "object",
+      "properties": {
+        "word": { "type": "string" },
+        "meaning": { "type": "string" },
+        "example": { "type": "string" },
+        "passageId": { "type": "number" },
+        "addedBy": { "type": "string" },
+        "createdAt": { "type": "number" }
+      },
+      "required": ["word", "meaning", "example", "addedBy", "createdAt"]
+    },
+    "AppConfig": {
+      "title": "AppConfig",
+      "description": "Global application settings.",
+      "type": "object",
+      "properties": {
+        "appName": { "type": "string" },
+        "maintenanceMode": { "type": "boolean" },
+        "welcomeMessage": { "type": "string" },
+        "updatedAt": { "type": "number" }
+      },
+      "required": ["appName", "maintenanceMode", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "users/{userId}/flashcards/{flashcardId}": {
+      "schema": {
+        "$ref": "#/entities/Flashcard"
+      },
+      "description": "Flashcards owned by a specific user."
+    },
+    "users/{userId}/rewards": {
+      "schema": {
+        "$ref": "#/entities/UserReward"
+      },
+      "description": "Rewards earned by a specific user."
+    },
+    "users/{userId}/customWords/{wordId}": {
+      "schema": {
+        "$ref": "#/entities/CustomWord"
+      },
+      "description": "Custom words added by a specific user."
+    },
+    "users/{userId}/passageProgress/{passageId}": {
+      "schema": {
+        "$ref": "#/entities/PassageProgress"
+      },
+      "description": "User progress for a specific passage."
+    },
+    "sharedWords/{wordId}": {
+      "schema": {
+        "$ref": "#/entities/SharedWord"
+      },
+      "description": "Words available to all users."
+    },
+    "config/global": {
+      "schema": {
+        "$ref": "#/entities/AppConfig"
+      },
+      "description": "Global app configuration."
+    },
+    "posts/{postId}": {
+      "schema": {
+        "$ref": "#/entities/Post"
+      },
+      "description": "Posts shared by students."
+    },
+    "chats/{chatId}/messages/{messageId}": {
+      "schema": {
+        "$ref": "#/entities/Message"
+      },
+      "description": "Chat messages within a chat."
+    },
+    "users/{userId}/passageProgress/{passageId}": {
+      "schema": {
+        "$ref": "#/entities/PassageProgress"
+      },
+      "description": "User progress on reading passages."
+    },
+    "passageVocabulary/{wordId}": {
+      "schema": {
+        "$ref": "#/entities/PassageWord"
+      },
+      "description": "Words selected from passages for learning."
+    },
+    "users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/User"
+      },
+      "description": "Public user profiles."
+    },
+    "chats/{chatId}": {
+      "schema": {
+        "$ref": "#/entities/Chat"
+      },
+      "description": "Private chats."
+    }
+  }
+}

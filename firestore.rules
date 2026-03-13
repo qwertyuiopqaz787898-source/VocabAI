@@ -1,0 +1,240 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && 
+        (request.auth.token.email == "qwertyuiopqaz787898@gmail.com" && request.auth.token.email_verified == true);
+    }
+    
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+    
+    function isValidStringLength(field, minLen, maxLen) {
+      return request.resource.data[field] is string &&
+        request.resource.data[field].size() >= minLen &&
+        request.resource.data[field].size() <= maxLen;
+    }
+    
+    function isValidOptionalString(field, minLen, maxLen) {
+      return !('field' in request.resource.data) ||
+             (request.resource.data[field] is string &&
+              request.resource.data[field].size() >= minLen &&
+              request.resource.data[field].size() <= maxLen);
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+    
+    function isValidMentalImage() {
+      let data = request.resource.data;
+      return hasRequiredFields(['word', 'meaning', 'imageUrl', 'createdAt']) &&
+             isValidStringLength('word', 1, 100) &&
+             isValidStringLength('meaning', 1, 500) &&
+             data.imageUrl is string && data.imageUrl.size() < 1000000;
+    }
+
+    function isValidFlashcard(userId) {
+      let data = request.resource.data;
+      return hasRequiredFields(['userId', 'word', 'meaning', 'example', 'interval', 'repetition', 'efactor', 'dueDate', 'createdAt']) &&
+             data.userId == userId &&
+             isValidStringLength('word', 1, 100) &&
+             isValidStringLength('meaning', 1, 500) &&
+             isValidStringLength('example', 1, 1000) &&
+             data.interval is number &&
+             data.repetition is number &&
+             data.efactor is number &&
+             data.dueDate is number &&
+             data.createdAt is number &&
+             (!('imageUrl' in data) || (data.imageUrl is string && data.imageUrl.size() < 1000000)); // allow base64 images up to ~1MB
+    }
+
+    function isValidPassageProgress(userId) {
+      let data = request.resource.data;
+      return hasRequiredFields(['userId', 'passageId', 'score', 'totalQuestions', 'completed']) &&
+             data.userId == userId &&
+             data.passageId is number &&
+             data.score is number &&
+             data.totalQuestions is number &&
+             data.completed is bool &&
+             (!('lastAttemptedAt' in data) || data.lastAttemptedAt is number);
+    }
+
+    function isValidSharedWord() {
+      let data = request.resource.data;
+      return hasRequiredFields(['word', 'meaning', 'example', 'addedBy', 'createdAt']) &&
+             isValidStringLength('word', 1, 100) &&
+             isValidStringLength('meaning', 1, 500) &&
+             isValidStringLength('example', 1, 1000) &&
+             data.addedBy == request.auth.uid &&
+             data.createdAt is number &&
+             (!('imageUrl' in data) || (data.imageUrl is string && data.imageUrl.size() < 1000000));
+    }
+
+    function isValidPassageWord() {
+      let data = request.resource.data;
+      return hasRequiredFields(['word', 'meaning', 'example', 'addedBy', 'createdAt']) &&
+             isValidStringLength('word', 1, 100) &&
+             isValidStringLength('meaning', 1, 500) &&
+             isValidStringLength('example', 1, 1000) &&
+             data.addedBy == request.auth.uid &&
+             data.createdAt is number &&
+             (!('passageId' in data) || data.passageId is number);
+    }
+
+    function isValidAppConfig() {
+      let data = request.resource.data;
+      return hasRequiredFields(['appName', 'maintenanceMode', 'updatedAt']) &&
+             isValidStringLength('appName', 1, 100) &&
+             data.maintenanceMode is bool &&
+             data.updatedAt is number;
+    }
+
+    function isValidUserReward(userId) {
+      let data = request.resource.data;
+      return hasRequiredFields(['userId', 'points', 'badges', 'updatedAt']) &&
+             data.userId == userId &&
+             data.points is number && data.points >= 0 &&
+             data.badges is list && data.badges.size() <= 100 &&
+             data.updatedAt is number;
+    }
+
+    function isValidCustomWord(userId) {
+      let data = request.resource.data;
+      return hasRequiredFields(['userId', 'word', 'meaning', 'createdAt']) &&
+             data.userId == userId &&
+             isValidStringLength('word', 1, 100) &&
+             isValidStringLength('meaning', 1, 500) &&
+             data.createdAt is number;
+    }
+
+    function isValidPost() {
+      let data = request.resource.data;
+      return hasRequiredFields(['authorId', 'authorName', 'content', 'createdAt', 'likesCount']) &&
+             data.authorId == request.auth.uid &&
+             isValidStringLength('authorName', 1, 100) &&
+             isValidStringLength('content', 1, 2000) &&
+             data.createdAt is number &&
+             data.likesCount is number;
+    }
+
+    function isValidMessage() {
+      let data = request.resource.data;
+      return hasRequiredFields(['senderId', 'senderName', 'content', 'createdAt']) &&
+             data.senderId == request.auth.uid &&
+             isValidStringLength('senderName', 1, 100) &&
+             isValidStringLength('content', 1, 1000) &&
+             data.createdAt is number &&
+             (!('imageUrl' in data) || (data.imageUrl is string && data.imageUrl.size() < 1000000)) &&
+             (!('reactions' in data) || data.reactions is map);
+    }
+
+    function isValidUser() {
+      let data = request.resource.data;
+      return hasRequiredFields(['userId', 'displayName']) &&
+             data.userId == request.auth.uid &&
+             isValidStringLength('displayName', 1, 100) &&
+             (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() < 1000000));
+    }
+
+    function isValidChat() {
+      let data = request.resource.data;
+      return hasRequiredFields(['participants', 'updatedAt']) &&
+             data.participants is list &&
+             data.participants.size() <= 20 &&
+             request.auth.uid in data.participants &&
+             data.updatedAt is number;
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+    
+    match /users/{userId}/passageProgress/{passageId} {
+      allow read: if isOwner(userId) || isAdmin();
+      allow create, update: if isOwner(userId) && isValidPassageProgress(userId);
+      allow delete: if isOwner(userId) || isAdmin();
+    }
+
+    match /users/{userId}/rewards/{rewardId} {
+      allow read: if isOwner(userId) || isAdmin();
+      allow create, update: if isOwner(userId) && isValidUserReward(userId);
+      allow delete: if isAdmin();
+    }
+
+    match /users/{userId}/customWords/{wordId} {
+      allow read: if isOwner(userId) || isAdmin();
+      allow create, update: if isOwner(userId) && isValidCustomWord(userId);
+      allow delete: if isOwner(userId) || isAdmin();
+    }
+
+    match /mentalImages/{word} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && isValidMentalImage();
+    }
+
+    match /users/{userId}/flashcards/{flashcardId} {
+      allow read: if isOwner(userId) || isAdmin();
+      allow create: if isOwner(userId) && isValidFlashcard(userId);
+      allow update: if isOwner(userId) && isValidFlashcard(userId) &&
+                       request.resource.data.createdAt == resource.data.createdAt &&
+                       request.resource.data.userId == resource.data.userId;
+      allow delete: if isOwner(userId) || isAdmin();
+    }
+
+    match /sharedWords/{wordId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && isValidSharedWord();
+      allow update, delete: if isAdmin() || (isAuthenticated() && resource.data.addedBy == request.auth.uid);
+    }
+
+    match /config/global {
+      allow read: if true;
+      allow write: if isAdmin() && isValidAppConfig();
+    }
+
+    match /posts/{postId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && isValidPost();
+      allow update: if isAuthenticated() && isValidPost() && resource.data.authorId == request.auth.uid;
+      allow delete: if isAuthenticated() && resource.data.authorId == request.auth.uid;
+    }
+
+    match /passageVocabulary/{wordId} {
+      allow read: if isAuthenticated();
+      allow create: if isAdmin() && isValidPassageWord();
+      allow update, delete: if isAdmin();
+    }
+
+    match /users/{userId} {
+      allow read: if isAuthenticated();
+      allow write: if isOwner(userId) && isValidUser();
+    }
+
+    match /chats/{chatId} {
+      allow read: if isAuthenticated() && request.auth.uid in resource.data.participants;
+      allow create: if isAuthenticated() && isValidChat();
+      allow update: if isAuthenticated() && request.auth.uid in resource.data.participants && isValidChat();
+    }
+
+    match /chats/{chatId}/messages/{messageId} {
+      allow read: if isAuthenticated() && request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.participants;
+      allow create: if isAuthenticated() && isValidMessage() && request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.participants;
+    }
+  }
+}
